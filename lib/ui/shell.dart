@@ -45,9 +45,7 @@ class const StudioShell() extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 RepaintBoundary(
-                  child: LiveColors(
-                    builder: (context, colors, _) => ColoredBox(color: colors.surface),
-                  ),
+                  child: LiveColors(builder: (context, colors, _) => ColoredBox(color: colors.surface)),
                 ),
                 RepaintBoundary(
                   child: Scaffold(

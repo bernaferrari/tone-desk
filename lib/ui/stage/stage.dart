@@ -120,11 +120,7 @@ class _StageState() extends State<Stage> {
               children: [
                 if (!widget.compact) const SizedBox(width: 40),
                 Expanded(
-                  child: _ScreenStrip(
-                    screen: _screen,
-                    scheme: _thumbScheme!,
-                    onChanged: _show,
-                  ),
+                  child: _ScreenStrip(screen: _screen, scheme: _thumbScheme!, onChanged: _show),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 22),

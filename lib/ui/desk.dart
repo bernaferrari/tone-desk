@@ -122,9 +122,8 @@ final _ringCache = <(double, double), List<Color>>{};
 
 List<Color> _hueRing(double chroma, double tone) => _ringCache.putIfAbsent(
   (chroma, tone),
-  () => List<Color>.unmodifiable([
-    for (var h = 0; h < 360; h += 15) Color(Hct.from(h.toDouble(), chroma, tone).toInt()),
-  ]),
+  () =>
+      List<Color>.unmodifiable([for (var h = 0; h < 360; h += 15) Color(Hct.from(h.toDouble(), chroma, tone).toInt())]),
 );
 
 /// One tonal palette as a channel strip: a hue knob wearing its color, a

@@ -302,12 +302,8 @@ class _StylePillsState() extends State<_StylePills> with SingleTickerProviderSta
   Widget build(BuildContext context) {
     final cubit = context.read<StudioCubit>();
     final (variant, brightness, scrubbing, settledRecipe) = context.select(
-      (StudioCubit c) => (
-        c.state.recipe.variant,
-        c.state.brightness,
-        c.state.scrubbing,
-        c.state.scrubbing ? null : c.state.recipe,
-      ),
+      (StudioCubit c) =>
+          (c.state.recipe.variant, c.state.brightness, c.state.scrubbing, c.state.scrubbing ? null : c.state.recipe),
     );
     final colors = Theme.of(context).colorScheme;
     _retarget(styles.indexOf(variant));

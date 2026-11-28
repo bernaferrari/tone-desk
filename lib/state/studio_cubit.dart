@@ -27,6 +27,7 @@ class const StudioState({
   /// The channel the inspector last pointed at, to light up on the desk.
   final Channel? spotlight,
   final int spotlightTick = 0,
+
   /// True while the user is actively dragging a continuous control.
   final bool scrubbing = false,
   final List<ThemeRecipe> undoStack = const [],

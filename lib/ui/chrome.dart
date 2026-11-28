@@ -7,11 +7,8 @@ import '../model/color_math.dart';
 
 /// Live [ColorScheme] for studio chrome while scrubbing, avoiding a full-tree
 /// [MaterialApp] theme rebuild on every drag frame.
-class const LiveColorsScope({
-  super.key,
-  required final ValueNotifier<ColorScheme> colors,
-  required super.child,
-}) extends InheritedWidget {
+class const LiveColorsScope({super.key, required final ValueNotifier<ColorScheme> colors, required super.child})
+    extends InheritedWidget {
   static ValueListenable<ColorScheme>? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<LiveColorsScope>()?.colors;
 
@@ -63,21 +60,19 @@ final _monoFonts = <(FontWeight, bool), TextStyle>{};
 
 TextStyle displayStyle(double size, {Color? color, FontWeight weight = FontWeight.w600, double height = 1}) {
   final fetch = _fetch();
-  final base = _displayFonts.putIfAbsent(
-    (weight, fetch),
-    () => fetch ? GoogleFonts.bricolageGrotesque(fontWeight: weight) : TextStyle(fontWeight: weight),
-  );
+  final base = _displayFonts.putIfAbsent((
+    weight,
+    fetch,
+  ), () => fetch ? GoogleFonts.bricolageGrotesque(fontWeight: weight) : TextStyle(fontWeight: weight));
   return base.copyWith(fontSize: size, height: height, letterSpacing: -size * 0.035, color: color);
 }
 
 TextStyle monoStyle(double size, {Color? color, FontWeight weight = FontWeight.w500, double? letterSpacing}) {
   final fetch = _fetch();
-  final base = _monoFonts.putIfAbsent(
-    (weight, fetch),
-    () => fetch
-        ? GoogleFonts.geistMono(fontWeight: weight)
-        : TextStyle(fontFamily: 'monospace', fontWeight: weight),
-  );
+  final base = _monoFonts.putIfAbsent((
+    weight,
+    fetch,
+  ), () => fetch ? GoogleFonts.geistMono(fontWeight: weight) : TextStyle(fontFamily: 'monospace', fontWeight: weight));
   return base.copyWith(
     fontSize: size,
     color: color,
@@ -98,10 +93,10 @@ final _geistTextThemes = <(Brightness, bool), TextTheme>{};
 
 TextTheme _geistBaseTextTheme(ThemeData base) {
   final fetch = _fetch();
-  return _geistTextThemes.putIfAbsent(
-    (base.brightness, fetch),
-    () => fetch ? GoogleFonts.geistTextTheme(base.textTheme) : base.textTheme,
-  );
+  return _geistTextThemes.putIfAbsent((
+    base.brightness,
+    fetch,
+  ), () => fetch ? GoogleFonts.geistTextTheme(base.textTheme) : base.textTheme);
 }
 
 /// The studio dresses itself in the theme being made.
@@ -142,18 +137,15 @@ final _previewTextThemes = <(Brightness, Color, bool), TextTheme>{};
 /// Theme for mock app screens: Material defaults, nothing studio-specific.
 ThemeData previewTheme(ColorScheme colors) {
   final fetch = _fetch();
-  final base = _previewBaseThemes.putIfAbsent(
-    (colors.brightness, fetch),
-    () => ThemeData(
-      useMaterial3: true,
-      brightness: colors.brightness,
-      splashFactory: InkSparkle.splashFactory,
-    ),
-  );
-  final text = _previewTextThemes.putIfAbsent(
-    (colors.brightness, colors.onSurface, fetch),
-    () => _geistBaseTextTheme(base).apply(bodyColor: colors.onSurface, displayColor: colors.onSurface),
-  );
+  final base = _previewBaseThemes.putIfAbsent((
+    colors.brightness,
+    fetch,
+  ), () => ThemeData(useMaterial3: true, brightness: colors.brightness, splashFactory: InkSparkle.splashFactory));
+  final text = _previewTextThemes.putIfAbsent((
+    colors.brightness,
+    colors.onSurface,
+    fetch,
+  ), () => _geistBaseTextTheme(base).apply(bodyColor: colors.onSurface, displayColor: colors.onSurface));
   if (_previewTextThemes.length > 64) _previewTextThemes.remove(_previewTextThemes.keys.first);
   return base.copyWith(colorScheme: colors, textTheme: text);
 }
@@ -299,10 +291,7 @@ class const FaderMark({super.key, final double size = 36, final Color? backgroun
     final colors = live?.value ?? Theme.of(context).colorScheme;
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _FaderMarkPainter(background, ink, colors, live),
-      ),
+      child: CustomPaint(size: Size.square(size), painter: _FaderMarkPainter(background, ink, colors, live)),
     );
   }
 }
@@ -321,10 +310,7 @@ class _FaderMarkPainter(
     final bg = background ?? colors.primary;
     final fg = ink ?? colors.onPrimary;
     final s = size.width;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.26)),
-      Paint()..color = bg,
-    );
+    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.26)), Paint()..color = bg);
     // The app icon's faders (docs/brand/foreground.svg), in the theme's colors.
     const caps = [0.583, 0.278, 0.472, 0.347];
     final bar = s * 0.097;
