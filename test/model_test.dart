@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:tone_desk/model/color_math.dart';
 import 'package:tone_desk/model/exporters.dart';
 import 'package:tone_desk/model/recipe.dart';
+import 'package:tone_desk/model/roles.dart';
 import 'package:tone_desk/model/scheme_engine.dart';
 import 'package:tone_desk/state/studio_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +33,7 @@ void main() {
   });
 
   group('resolveScheme', () {
-    const recipe = ThemeRecipe(seed: Color(0xFF6B3BFF), variant: Variant.tonalSpot);
+    const recipe = ThemeRecipe(seedArgb: 0xFF6B3BFF, variant: Variant.tonalSpot);
 
     test('vivid scales accent chroma, tint scales neutrals', () {
       final base = resolveScheme(recipe, Brightness.light);
@@ -61,12 +62,9 @@ void main() {
 
   group('StudioCubit', () {
     test('a fader shows what was dragged, at any vivid', () {
-      final cubit =
-          StudioCubit(
-              initial: StudioState(recipe: const ThemeRecipe(seed: Color(0xFF6B3BFF))),
-            )
-            ..setVivid(1.5)
-            ..setChannelChroma(Channel.primary, 36);
+      final cubit = StudioCubit(initial: StudioState(recipe: const ThemeRecipe(seedArgb: 0xFF6B3BFF)))
+        ..setVivid(1.5)
+        ..setChannelChroma(Channel.primary, 36);
       expect(resolveScheme(cubit.state.recipe, Brightness.light).palettes[Channel.primary]!.chroma, closeTo(36, 1e-9));
 
       cubit
@@ -84,19 +82,40 @@ void main() {
 
   group('exportTheme', () {
     test('an untouched recipe exports as a fromSeed one-liner', () {
-      const recipe = ThemeRecipe(seed: Color(0xFF6B3BFF), variant: Variant.vibrant);
+      const recipe = ThemeRecipe(seedArgb: 0xFF6B3BFF, variant: Variant.vibrant);
       final code = exportTheme(recipe, ExportFormat.flutter);
       expect(code, contains('ColorScheme.fromSeed'));
       expect(code, contains('DynamicSchemeVariant.vibrant'));
     });
 
     test('a mixed recipe exports every role', () {
-      final recipe = const ThemeRecipe(seed: Color(0xFF6B3BFF)).copyWith(vivid: 1.5);
+      final recipe = const ThemeRecipe(seedArgb: 0xFF6B3BFF).copyWith(vivid: 1.5);
       expect(exportTheme(recipe, ExportFormat.flutter), isNot(contains('fromSeed')));
     });
 
+    test('compact Flutter export regenerates each preview role at fractional contrast', () {
+      final recipe = starters[1].copyWith(contrast: 0.12345);
+      final blocks = exportTheme(recipe, ExportFormat.flutter).split('ColorScheme.fromSeed(').skip(1).toList();
+      for (final (index, brightness) in [Brightness.light, Brightness.dark].indexed) {
+        final block = blocks[index];
+        final level = RegExp(r'contrastLevel: ([^,]+),').firstMatch(block)![1]!;
+        final tint = RegExp(r'surfaceTint: const Color\(0x([A-F0-9]+)\)').firstMatch(block)?[1];
+        final generated = ColorScheme.fromSeed(
+          seedColor: recipe.seed,
+          brightness: brightness,
+          dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
+          contrastLevel: double.parse(level),
+          surfaceTint: tint == null ? null : Color(int.parse(tint, radix: 16)),
+        );
+        final preview = resolveScheme(recipe, brightness).colors;
+        for (final role in Role.values) {
+          expect(role.of(generated), role.of(preview), reason: '$brightness ${role.label}');
+        }
+      }
+    });
+
     test('css and tailwind speak oklch', () {
-      const recipe = ThemeRecipe(seed: Color(0xFF6B3BFF));
+      const recipe = ThemeRecipe(seedArgb: 0xFF6B3BFF);
       expect(exportTheme(recipe, ExportFormat.css), contains('light-dark(oklch('));
       expect(exportTheme(recipe, ExportFormat.tailwind), contains('@theme inline'));
     });

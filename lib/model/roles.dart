@@ -41,6 +41,7 @@ enum Role(final String label, final Channel channel, final RoleGroup group, fina
   onTertiaryFixed('onTertiaryFixed', Channel.tertiary, RoleGroup.fixed, _onTertiaryFixed),
   onTertiaryFixedVariant('onTertiaryFixedVariant', Channel.tertiary, RoleGroup.fixed, _onTertiaryFixedVariant),
 
+  surfaceTint('surfaceTint', Channel.primary, RoleGroup.surfaces, _surfaceTint),
   surfaceDim('surfaceDim', Channel.neutral, RoleGroup.surfaces, _surfaceDim),
   surface('surface', Channel.neutral, RoleGroup.surfaces, _surface),
   surfaceBright('surfaceBright', Channel.neutral, RoleGroup.surfaces, _surfaceBright),
@@ -124,6 +125,7 @@ Color _tertiaryFixed(ColorScheme c) => c.tertiaryFixed;
 Color _tertiaryFixedDim(ColorScheme c) => c.tertiaryFixedDim;
 Color _onTertiaryFixed(ColorScheme c) => c.onTertiaryFixed;
 Color _onTertiaryFixedVariant(ColorScheme c) => c.onTertiaryFixedVariant;
+Color _surfaceTint(ColorScheme c) => c.surfaceTint;
 Color _surfaceDim(ColorScheme c) => c.surfaceDim;
 Color _surface(ColorScheme c) => c.surface;
 Color _surfaceBright(ColorScheme c) => c.surfaceBright;

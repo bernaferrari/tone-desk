@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'model/recipe.dart';
 import 'model/scheme_engine.dart';
 import 'state/studio_cubit.dart';
 import 'ui/chrome.dart';
@@ -8,11 +11,28 @@ import 'ui/shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final (cubit, _) = await (StudioCubit.open(), preloadFonts()).wait;
-  runApp(ToneDeskApp(cubit: cubit));
+  ThemeRecipe? preview;
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+  if (kIsWeb && Uri.base.hasQuery) {
+    try {
+      preview = recipeFromUrl(Uri.base);
+    } on FormatException catch (e) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        messenger.currentState?.showSnackBar(
+          SnackBar(content: Text('Could not open theme. ${e.message}', maxLines: 3, overflow: TextOverflow.ellipsis)),
+        );
+      });
+    }
+  }
+  final (cubit, _) = await (StudioCubit.open(preview: preview), preloadFonts()).wait;
+  runApp(ToneDeskApp(cubit: cubit, messenger: messenger));
 }
 
-class const ToneDeskApp({super.key, required final StudioCubit cubit}) extends StatefulWidget {
+class const ToneDeskApp({
+  super.key,
+  required final StudioCubit cubit,
+  final GlobalKey<ScaffoldMessengerState>? messenger,
+}) extends StatefulWidget {
   @override
   State<ToneDeskApp> createState() => _ToneDeskAppState();
 }
@@ -45,6 +65,7 @@ class _ToneDeskAppState() extends State<ToneDeskApp> {
               final scheme = resolveScheme(state.recipe, state.brightness);
               return MaterialApp(
                 title: 'Tone Desk',
+                scaffoldMessengerKey: widget.messenger,
                 debugShowCheckedModeBanner: false,
                 theme: studioTheme(scheme.colors),
                 themeAnimationDuration: const Duration(milliseconds: 160),

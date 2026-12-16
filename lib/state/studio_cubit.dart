@@ -88,7 +88,7 @@ class StudioCubit({StudioState? initial, final SharedPreferencesAsync? _prefs}) 
   ThemeRecipe? _scrubStart;
   final _rng = math.Random();
 
-  static Future<StudioCubit> open() async {
+  static Future<StudioCubit> open({ThemeRecipe? preview}) async {
     final prefs = SharedPreferencesAsync();
     StudioState? restored;
     try {
@@ -107,7 +107,12 @@ class StudioCubit({StudioState? initial, final SharedPreferencesAsync? _prefs}) 
     } catch (_) {
       // A broken save should never keep the studio from opening.
     }
-    return StudioCubit(initial: restored, prefs: prefs);
+    final saved = restored ?? StudioState(recipe: starters[1]);
+    // A link is a preview. Only a subsequent edit should persist the theme.
+    final initial = preview == null || preview == saved.recipe
+        ? saved
+        : saved.copyWith(recipe: preview, undoStack: [saved.recipe]);
+    return StudioCubit(initial: initial, prefs: prefs);
   }
 
   @override
@@ -154,7 +159,7 @@ class StudioCubit({StudioState? initial, final SharedPreferencesAsync? _prefs}) 
   }
 
   void setSeed(Color seed, {bool live = false}) => _commit(
-    state.recipe.copyWith(seed: seed, name: () => null),
+    state.recipe.copyWith(seedArgb: seed.toARGB32(), name: () => null),
     live: live,
   );
 
@@ -206,7 +211,7 @@ class StudioCubit({StudioState? initial, final SharedPreferencesAsync? _prefs}) 
   void loadRecipe(ThemeRecipe recipe) => _commit(recipe);
 
   void shuffle() {
-    _commit(state.recipe.copyWith(seed: randomSeed(_rng)));
+    _commit(state.recipe.copyWith(seedArgb: randomSeed(_rng).toARGB32()));
   }
 
   void shuffleStyle() {

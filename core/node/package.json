@@ -1,0 +1,8 @@
+{
+  "name": "tone-desk",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "bin": {"tone-desk": "cli.cjs"},
+  "files": ["cli.cjs", "engine.cjs"]
+}

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../model/color_math.dart';
 import '../model/exporters.dart';
+import '../model/recipe.dart';
 import '../state/studio_cubit.dart';
 import 'chrome.dart';
 
@@ -77,6 +78,24 @@ class _ExportBoardState() extends State<ExportBoard> {
                 tooltip: 'Switch between ColorScheme.fromSeed and every role spelled out',
                 onTap: () => setState(() => _full = !_full),
               ),
+            PillButton(
+              label: 'Copy link',
+              icon: Icons.link_rounded,
+              tooltip: 'Share this editable theme',
+              onTap: () => copyText(context, previewUrl(state.recipe).toString(), label: 'Theme link'),
+            ),
+            PillButton(
+              label: 'Import',
+              icon: Icons.file_open_outlined,
+              tooltip: 'Open a link, recipe or Tone Desk tokens',
+              onTap: () async {
+                final recipe = await showDialog<ThemeRecipe>(context: context, builder: (_) => const _ImportDialog());
+                if (recipe != null && context.mounted) {
+                  cubit.loadRecipe(recipe);
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
             PillButton(
               label: 'Copy',
               icon: Icons.content_copy_rounded,
@@ -256,4 +275,49 @@ class const _CodeLine({required final int number, required final String text}) e
       ),
     );
   }
+}
+
+class const _ImportDialog() extends StatefulWidget {
+  @override
+  State<_ImportDialog> createState() => _ImportDialogState();
+}
+
+class _ImportDialogState() extends State<_ImportDialog> {
+  String _source = '';
+  String? _error;
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: const Text('Import theme'),
+    content: SizedBox(
+      width: 460,
+      child: TextField(
+        autofocus: true,
+        minLines: 3,
+        maxLines: 6,
+        decoration: InputDecoration(
+          hintText: 'Paste a Tone Desk link, recipe JSON or design tokens',
+          errorText: _error,
+          errorMaxLines: 3,
+        ),
+        onChanged: (text) {
+          _source = text;
+          if (_error != null) setState(() => _error = null);
+        },
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+      FilledButton(
+        onPressed: () {
+          try {
+            Navigator.of(context).pop(importRecipe(_source));
+          } on FormatException catch (e) {
+            setState(() => _error = e.message);
+          }
+        },
+        child: const Text('Open theme'),
+      ),
+    ],
+  );
 }

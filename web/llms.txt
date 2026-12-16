@@ -1,0 +1,10 @@
+# Tone Desk
+
+> Generate editable Material 3 color themes locally. Compare nine styles, check text contrast in both modes and export Flutter, CSS, Tailwind v4 or design tokens.
+
+## Tools
+
+- [Agent guide](https://bernaferrari.github.io/tone-desk/agents.md) — CLI, MCP and recipe examples
+- [Manifest](https://bernaferrari.github.io/tone-desk/manifest.json) — command names, MCP tools and JSON input schemas
+- [Skill](https://bernaferrari.github.io/tone-desk/SKILL.md) — choosing, reviewing and applying themes
+- [Editable example](https://bernaferrari.github.io/tone-desk/?seed=E8A317&variant=content&tint=0.6)

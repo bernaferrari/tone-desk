@@ -29,6 +29,28 @@ void main() {
     return cubit;
   }
 
+  testWidgets('import validates the recipe and makes one undoable edit', (tester) async {
+    final cubit = await boot(tester);
+    final old = cubit.state.recipe;
+    await tester.tap(find.byTooltip('Export theme (E)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Copy link'), findsOneWidget);
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+    final input = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
+    await tester.enterText(input, '{}');
+    await tester.tap(find.text('Open theme'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('six-digit'), findsOneWidget);
+    expect(cubit.state.recipe, old);
+    await tester.enterText(input, previewUrl(starters.first).toString());
+    await tester.tap(find.text('Open theme'));
+    await tester.pumpAndSettle();
+    expect(cubit.state.recipe, starters.first);
+    cubit.undo();
+    expect(cubit.state.recipe, old);
+  });
+
   testWidgets('the three steps are all there is at first', (tester) async {
     await boot(tester);
     expect(find.text('Pick a color'), findsOneWidget);

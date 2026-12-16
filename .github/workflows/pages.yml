@@ -17,7 +17,7 @@ concurrency:
 
 env:
   # Primary constructors need Flutter's main channel; bump this with the local SDK.
-  FLUTTER_REVISION: 9d3c61728a3843284e481b97a71a539a2ef7a88d
+  FLUTTER_REVISION: a7332952da911b544f42896b000fd1362565f7d0
 
 jobs:
   build:
@@ -33,10 +33,26 @@ jobs:
 
       - run: flutter --version
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed -l 120 lib test
+      - name: Check CLI and MCP tools
+        working-directory: core
+        run: |
+          dart pub get --enforce-lockfile
+          dart analyze
+          dart compile exe bin/tone_desk.dart -o "$RUNNER_TEMP/tone-desk"
+          dart compile js -O2 --no-source-maps bin/node.dart -o node/engine.cjs
+          node check.mjs "$RUNNER_TEMP/tone-desk"
+      - run: dart format --output=none --set-exit-if-changed -l 120 lib test core/lib core/bin
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release --base-href /tone-desk/
+
+      - name: Package agent tools for Pages
+        run: |
+          "$RUNNER_TEMP/tone-desk" manifest > build/web/manifest.json
+          cp skills/tone-desk/SKILL.md build/web/
+          cp LICENSE core/node/
+          (cd core/node && npm pack --silent --pack-destination "$RUNNER_TEMP")
+          mv "$RUNNER_TEMP"/tone-desk-*.tgz build/web/tone-desk.tgz
 
       - name: Record deployed source commit
         run: printf '%s\n' "$GITHUB_SHA" > build/web/source-commit.txt
