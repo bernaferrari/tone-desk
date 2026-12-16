@@ -64,4 +64,4 @@ Use the native executable built above. The server runs locally and accepts inlin
 | export_theme | Code in content. Set format to flutter, css, tailwind or tokens |
 | create_preview_url | Canonical recipe and editable URL |
 
-[Input schemas](https://bernaferrari.github.io/tone-desk/manifest.json) · [Installable skill](https://github.com/bernaferrari/tone-desk/tree/main/skills/tone-desk)
+[Input schemas](https://bernaferrari.github.io/tone-desk/agent-manifest.json) · [Installable skill](https://github.com/bernaferrari/tone-desk/tree/main/skills/tone-desk)

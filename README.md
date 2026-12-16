@@ -53,7 +53,7 @@ Compare themes from the terminal with Node and npm. The CLI runs locally and use
 npx --yes https://bernaferrari.github.io/tone-desk/tone-desk.tgz compare --seed E8A317 --variants content,tonalSpot,expressive --json
 ```
 
-For Codex, copy [skills/tone-desk](skills/tone-desk) to `~/.codex/skills/tone-desk`. The [agent guide](web/agents.md) covers the native Dart CLI, contrast checks, export formats and MCP setup. Tools can discover the [JSON schemas](https://bernaferrari.github.io/tone-desk/manifest.json) and [llms.txt](https://bernaferrari.github.io/tone-desk/llms.txt) directly.
+For Codex, copy [skills/tone-desk](skills/tone-desk) to `~/.codex/skills/tone-desk`. The [agent guide](web/agents.md) covers the native Dart CLI, contrast checks, export formats and MCP setup. Tools can discover the [JSON schemas](https://bernaferrari.github.io/tone-desk/agent-manifest.json) and [llms.txt](https://bernaferrari.github.io/tone-desk/llms.txt) directly.
 
 ## Run from source
 

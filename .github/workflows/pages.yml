@@ -48,7 +48,7 @@ jobs:
 
       - name: Package agent tools for Pages
         run: |
-          "$RUNNER_TEMP/tone-desk" manifest > build/web/manifest.json
+          "$RUNNER_TEMP/tone-desk" manifest > build/web/agent-manifest.json
           cp skills/tone-desk/SKILL.md build/web/
           cp LICENSE core/node/
           (cd core/node && npm pack --silent --pack-destination "$RUNNER_TEMP")

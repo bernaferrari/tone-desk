@@ -5,6 +5,6 @@
 ## Tools
 
 - [Agent guide](https://bernaferrari.github.io/tone-desk/agents.md) — CLI, MCP and recipe examples
-- [Manifest](https://bernaferrari.github.io/tone-desk/manifest.json) — command names, MCP tools and JSON input schemas
+- [Manifest](https://bernaferrari.github.io/tone-desk/agent-manifest.json) — command names, MCP tools and JSON input schemas
 - [Skill](https://bernaferrari.github.io/tone-desk/SKILL.md) — choosing, reviewing and applying themes
 - [Editable example](https://bernaferrari.github.io/tone-desk/?seed=E8A317&variant=content&tint=0.6)
